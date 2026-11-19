@@ -12,7 +12,9 @@ esp32:
   variant: esp32c6
   framework:
     type: esp-idf
-
+    advanced:
+      flash_chip: generic
+    
 logger:
 
 api:
