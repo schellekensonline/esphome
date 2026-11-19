@@ -11,7 +11,8 @@ esp32:
     advanced:
       minimum_chip_revision: "3.1"
       sram1_as_iram: true    
-
+      flash_chip: generic
+      
 # Enable logging
 logger:
 
