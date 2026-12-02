@@ -310,6 +310,10 @@ media_player:
       speaker: pcm5101_speaker
       sources:
         - sendspin_audio_source
+    on_state:
+      # Redraw on play/pause/mute/volume changes that come from MA or HA instead of a touch
+      then:
+        - component.update: s3_box_display
 
 # Album art is streamed by the Sendspin server over its own connection: the server scales the
 # artwork to the requested size, so no HTTP fetch of the HA media_player_proxy URL is needed
