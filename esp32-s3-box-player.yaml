@@ -1,8 +1,7 @@
 substitutions:
   name: "esp32-s3-box-player"
   friendly_name: "ESP32 S3 Box player"
-  ha_entity_name: "esp32_s3_box_player" # Home assistant name used in home assistant entity ID 
-  ha_ip_port: !secret ha_ip_port
+  ha_entity_name: "esp32_s3_box_player" # Home assistant name used in home assistant entity ID
 
 
   speaker_buffer_duration: 1000ms
@@ -96,10 +95,6 @@ psram:
 sendspin:
   id: sendspin_hub
   task_stack_in_psram: true
-
-http_request:
-  useragent: esphome/device
-  timeout: 2s
 
 # IMPROVED: periodic refresh so scrolling titles actually animate
 interval:
