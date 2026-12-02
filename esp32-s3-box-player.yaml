@@ -435,6 +435,7 @@ sensor:
     name: "Track Progress"
     type: track_progress
     id: track_progress
+    internal: true
     update_interval: 1000ms
     on_value:
       # 1 Hz redraw while playing; when paused the sensor holds its last value, so on_value
