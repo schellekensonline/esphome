@@ -96,13 +96,23 @@ sendspin:
   id: sendspin_hub
   task_stack_in_psram: true
 
-# IMPROVED: periodic refresh so scrolling titles actually animate
+# Event-driven redraw: title, artist, artwork and player state changes each refresh the display
+# via their own trigger, and track_progress gives a 1 Hz update while a song plays. This fast
+# interval only fires while something actually moves on the player page (scrolling title or a
+# LIVE stream's sliding progress block); a paused player draws only on those events.
 interval:
   - interval: 250ms
     then:
       - if:
           condition:
-            display.is_displaying_page: player_page
+            and:
+              - display.is_displaying_page: player_page
+              - lambda: |-
+                  const bool playing = id(pcm5101_player).state == 2;
+                  const bool has_duration = id(track_duration).has_state() && id(track_duration).state > 0.0f;
+                  const bool scrolling = id(sendspin_title).has_state() &&
+                                         id(sendspin_title).state.length() > ${max_title_str_length};
+                  return playing && (scrolling || !has_duration);
           then:
             - component.update: s3_box_display
 
@@ -425,8 +435,12 @@ sensor:
     name: "Track Progress"
     type: track_progress
     id: track_progress
-    internal: true
     update_interval: 1000ms
+    on_value:
+      # 1 Hz redraw while playing; when paused the sensor holds its last value, so on_value
+      # does not fire and the display stays untouched
+      then:
+        - component.update: s3_box_display
 
   - platform: sendspin
     name: "Track Duration"
