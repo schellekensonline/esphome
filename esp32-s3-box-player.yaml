@@ -864,7 +864,7 @@ display:
     reset_pin:
       number: GPIO48
       inverted: false
-    data_rate: 80MHz
+    data_rate: 40MHz
     color_depth: 16
     dimensions:
       width: ${display_width}
