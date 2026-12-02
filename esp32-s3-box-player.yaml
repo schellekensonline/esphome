@@ -306,14 +306,23 @@ media_player:
       sources:
         - sendspin_audio_source
 
+# Album art is streamed by the Sendspin server over its own connection: the server scales the
+# artwork to the requested size, so no HTTP fetch of the HA media_player_proxy URL is needed
+# (that URL carried a per-restart access token whose expiry caused "invalid authentication"
+# warnings in HA whenever the box fetched a stale URL).
 image:
-  - platform: online_image
-    url: "https://lipsum.app" # bogus url image is PNG and can't be decoded
+  - platform: sendspin
+    id: sendspin_artwork_slot
     format: JPEG
     type: RGB565
-    resize: "100x100"
-    id: mass_album_art_jpg
-    
+    resize: "100x100"   # two 100x100 RGB565 buffers are permanently reserved
+    source: album
+    current_image:
+      id: sendspin_album_art
+    on_image_display:
+      # New artwork decoded: refresh immediately so it does not wait for the interval
+      - component.update: s3_box_display
+
 text_sensor:
   - platform: sendspin
     name: "Sendspin Title"
@@ -332,30 +341,6 @@ text_sensor:
     on_value:
       then:
         - component.update: s3_box_display
-
-  - platform: homeassistant
-    id: mass_album_art_url
-    entity_id: sensor.music_assistant_active_album_art
-    on_value:
-      then:
-        - lambda: |-
-            if (x == "none" || x.empty()) {
-              ESP_LOGD("main", "No album art active.");
-              // id(mass_album_art_jpg).set_url("https://lipsum.app/100x100/");  // IMPROVED: avoid empty URL HTTP errors
-              // id(mass_album_art_jpg).update();
-              id(mass_album_art_jpg).release(); 
-            } else {
-              std::string full_url = x;
-              if (x.rfind("/", 0) == 0) {
-                full_url = str_sprintf("%s%s", "${ha_ip_port}", x.c_str());
-              }
-              ESP_LOGD("main", "Album art URL: %s", full_url.c_str());
-              id(mass_album_art_jpg).set_url(full_url);
-              // We updaten hier nog NIET, zodat de audio eerst kan starten
-            }
-        # TOEVOEGEN: Geef de audio-stream 400ms de tijd om de 1s buffer te vullen
-        - delay: 400ms
-        - component.update: mass_album_art_jpg
 
   - platform: homeassistant
     name: "Geselecteerde Radiozender vanaf HA"
