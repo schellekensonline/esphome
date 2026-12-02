@@ -306,14 +306,21 @@ media_player:
       sources:
         - sendspin_audio_source
 
+# A/B TEST: album art comes from the Sendspin server over its own connection instead of the
+# HA media_player_proxy URL (online_image + token race). Revert by flashing esp32-s3-box-player.yaml.
 image:
-  - platform: online_image
-    url: "https://lipsum.app" # bogus url image is PNG and can't be decoded
+  - platform: sendspin
+    id: sendspin_artwork_slot
     format: JPEG
     type: RGB565
-    resize: "100x100"
-    id: mass_album_art_jpg
-    
+    resize: "100x100"   # server scales the artwork before sending; two 100x100 RGB565 buffers are reserved
+    source: album
+    current_image:
+      id: sendspin_album_art
+    on_image_display:
+      # New artwork decoded: refresh immediately so it does not wait for the 250ms interval
+      - component.update: s3_box_display
+
 text_sensor:
   - platform: sendspin
     name: "Sendspin Title"
@@ -332,30 +339,6 @@ text_sensor:
     on_value:
       then:
         - component.update: s3_box_display
-
-  - platform: homeassistant
-    id: mass_album_art_url
-    entity_id: sensor.music_assistant_active_album_art
-    on_value:
-      then:
-        - lambda: |-
-            if (x == "none" || x.empty()) {
-              ESP_LOGD("main", "No album art active.");
-              // id(mass_album_art_jpg).set_url("https://lipsum.app/100x100/");  // IMPROVED: avoid empty URL HTTP errors
-              // id(mass_album_art_jpg).update();
-              id(mass_album_art_jpg).release(); 
-            } else {
-              std::string full_url = x;
-              if (x.rfind("/", 0) == 0) {
-                full_url = str_sprintf("%s%s", "${ha_ip_port}", x.c_str());
-              }
-              ESP_LOGD("main", "Album art URL: %s", full_url.c_str());
-              id(mass_album_art_jpg).set_url(full_url);
-              // We updaten hier nog NIET, zodat de audio eerst kan starten
-            }
-        # TOEVOEGEN: Geef de audio-stream 400ms de tijd om de 1s buffer te vullen
-        - delay: 400ms
-        - component.update: mass_album_art_jpg
 
   - platform: homeassistant
     name: "Geselecteerde Radiozender vanaf HA"
@@ -915,9 +898,9 @@ display:
           int image_center_y = tekst_onderkant_y + ((bar_start_y - tekst_onderkant_y) / 2);
 
           // Read the URL state string
-          if (id(mass_album_art_jpg).get_width() > 0) {
+          if (id(sendspin_album_art).get_width() > 0) {
             // Image exists and decoded fine: Draw it!
-            it.image(center_x, image_center_y, id(mass_album_art_jpg), ImageAlign::CENTER);
+            it.image(center_x, image_center_y, id(sendspin_album_art), ImageAlign::CENTER);
           } else {
             // NO JPEG draw square
             it.filled_rectangle(center_x-50, image_center_y-50, 100, 100, id(color_dark_gray));
