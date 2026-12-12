@@ -77,6 +77,10 @@ wifi:
 captive_portal:
 
 globals:
+  - id: chime_music_was_playing
+    type: bool
+    restore_value: no
+    initial_value: 'false'
   - id: radio_page_index
     type: int
     restore_value: no
