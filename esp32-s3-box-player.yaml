@@ -55,6 +55,12 @@ api:
   encryption:
     key: !secret api_key
   homeassistant_services: true
+  actions:
+    # Called from HA by the doorbell automation; the physical doorbell buttons are wired to
+    # doorbell-controller, which publishes button.doorbell_sound_1/2 in HA.
+    - action: play_doorbell_chime
+      then:
+        - script.execute: doorbell_chime_script
 
 ota:
   - platform: esphome
