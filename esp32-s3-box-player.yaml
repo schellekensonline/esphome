@@ -165,6 +165,12 @@ script:
           media_file: doorbell_chime
           announcement: true
       - wait_until:
+          # play_file is async: first wait until the announcement actually started, otherwise
+          # the wait below can pass instantly and switch the amp off mid-playback (heard as a
+          # short beep, 2026-12-12).
+          media_player.is_announcing:
+            id: doorbell_chime_player
+      - wait_until:
           not:
             media_player.is_announcing:
               id: doorbell_chime_player
