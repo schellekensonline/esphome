@@ -317,10 +317,11 @@ audio_dac:
     id: es8311_dac
     i2c_id: i2c_bus
     bits_per_sample: 16bit
-    # 24 kHz instead of 48 kHz: the small speaker does not reproduce the difference, and the
-    # firmware-embedded chime WAV must match this rate; the app partition headroom is too
-    # small for the 48 kHz version (build overflowed by ~61 kB, 2026-12-12).
-    sample_rate: 24000
+    # 16 kHz instead of 48 kHz: the small speaker does not reproduce the difference (the chime's
+    # highest harmonic is ~2 kHz), and the firmware-embedded chime WAV must match this rate; the
+    # app partition headroom is too small for the 48 kHz version (build overflowed by ~61 kB,
+    # 2026-12-12).
+    sample_rate: 16000
 
 # microphone:
 #   - platform: i2s_audio
@@ -345,7 +346,7 @@ speaker:
     i2s_audio_id: i2s_audio_bus
     i2s_dout_pin: GPIO15
     dac_type: external
-    sample_rate: 24000 # must match the embedded chime WAV and the es8311_dac rate
+    sample_rate: 16000 # must match the embedded chime WAV and the es8311_dac rate
     bits_per_sample: 16bit
     channel: left
     audio_dac: es8311_dac
