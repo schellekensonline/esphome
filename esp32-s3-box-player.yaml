@@ -80,7 +80,9 @@ wifi:
 captive_portal:
 
 globals:
-  - id: chime_music_was_playing
+  # Set while the chime script has muted the music stream, so it un-mutes exactly what it
+  # muted (and never un-mutes a mute the user asked for themselves).
+  - id: chime_music_was_muted
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -131,10 +133,12 @@ interval:
 
 # IMPROVED: shared selection logic instead of 6 nearly identical touch handlers per page
 script:
-  # Doorbell chime: pauses the Sendspin stream (only when it was actually playing, so a resume
-  # happens exactly when this script paused it), powers the internal speaker amp for the
-  # duration of the chime only, so the idle amp cannot tick; restart mode lets a repeated press
-  # start a fresh chime. The chime is played from firmware flash over the announcement pipeline.
+  # Doorbell chime: mutes the Sendspin stream (never pauses it - a Sendspin pause/resume made
+  # Music Assistant lose the queue context and playback stopped after the current track,
+  # 2026-12-12; a muted stream keeps running so MA advances tracks by itself), powers the
+  # internal speaker amp for the duration of the chime only, so the idle amp cannot tick;
+  # restart mode lets a repeated press start a fresh chime. The chime is played from firmware
+  # flash over the announcement pipeline.
   - id: doorbell_chime_script
     mode: restart
     then:
@@ -143,18 +147,22 @@ script:
           level: INFO
       - if:
           condition:
-            media_player.is_playing:
-              id: pcm5101_player
+            and:
+              - media_player.is_playing:
+                  id: pcm5101_player
+              # A mute the user set themselves must survive the chime: only unmute later
+              # when this script did the muting.
+              - lambda: 'return !id(pcm5101_player).is_muted();'
           then:
             - logger.log:
-                format: "Doorbell chime: pausing music stream"
+                format: "Doorbell chime: muting music stream"
                 level: INFO
             - globals.set:
-                id: chime_music_was_playing
+                id: chime_music_was_muted
                 value: 'true'
-            - media_player.pause:
+            - media_player.mute:
                 id: pcm5101_player
-      - delay: 200ms # let the pause settle so the stream is silent before the amp opens
+      - delay: 200ms # let the mute settle so the stream is silent before the amp opens
       - switch.turn_on: speaker_enable
       - logger.log:
           format: "Doorbell chime: amp on, playing embedded chime 3x"
