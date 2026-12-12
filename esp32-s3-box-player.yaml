@@ -128,12 +128,24 @@ interval:
 
 # IMPROVED: shared selection logic instead of 6 nearly identical touch handlers per page
 script:
-  # Doorbell chime: powers the internal speaker amp for the duration of the chime only, so the
-  # idle amp cannot tick; restart mode lets a repeated press start a fresh chime. The chime is
-  # played from firmware flash over the announcement pipeline, independent of Sendspin/MA.
+  # Doorbell chime: pauses the Sendspin stream (only when it was actually playing, so a resume
+  # happens exactly when this script paused it), powers the internal speaker amp for the
+  # duration of the chime only, so the idle amp cannot tick; restart mode lets a repeated press
+  # start a fresh chime. The chime is played from firmware flash over the announcement pipeline.
   - id: doorbell_chime_script
     mode: restart
     then:
+      - if:
+          condition:
+            media_player.is_playing:
+              id: pcm5101_player
+          then:
+            - globals.set:
+                id: chime_music_was_playing
+                value: 'true'
+            - media_player.pause:
+                id: pcm5101_player
+      - delay: 200ms # let the pause settle so the stream is silent before the amp opens
       - switch.turn_on: speaker_enable
       - delay: 300ms # amp settle time, also masks the power-on click
       - media_player.speaker.play_on_device_media_file:
@@ -146,6 +158,15 @@ script:
               id: doorbell_chime_player
       - delay: 500ms # let the amp wind down so the power-off click stays inaudible
       - switch.turn_off: speaker_enable
+      - if:
+          condition:
+            lambda: 'return id(chime_music_was_playing);'
+          then:
+            - media_player.play:
+                id: pcm5101_player
+            - globals.set:
+                id: chime_music_was_playing
+                value: 'false'
 
   - id: select_radio_row
     parameters:
