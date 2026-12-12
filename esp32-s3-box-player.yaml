@@ -8,7 +8,7 @@ substitutions:
   speaker_timeout: 500ms
 
   # Doorbell chime loudness: applied by the es8311 DAC when the chime announcement starts.
-  chime_volume: "75%"
+  chime_volume: "80%"
 
   # Display layout — change fonts here, touch zones follow automatically
   max_title_str_length: "24"
