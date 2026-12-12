@@ -7,6 +7,9 @@ substitutions:
   speaker_buffer_duration: 1000ms
   speaker_timeout: 500ms
 
+  # Doorbell chime loudness: applied by the es8311 DAC when the chime announcement starts.
+  chime_volume: "90%"
+
   # Display layout — change fonts here, touch zones follow automatically
   max_title_str_length: "24"
   max_normal_str_length: "30"
@@ -379,7 +382,7 @@ media_player:
       speaker: i2s_audio_speaker
       format: WAV
       num_channels: 1
-    announcement_volume: 90%
+    announcement_volume: ${chime_volume}
     files:
       - id: doorbell_chime
         file: sounds/doorbell-chime.wav
