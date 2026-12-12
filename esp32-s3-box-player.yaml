@@ -193,15 +193,15 @@ script:
       - switch.turn_off: speaker_enable
       - if:
           condition:
-            lambda: 'return id(chime_music_was_playing);'
+            lambda: 'return id(chime_music_was_muted);'
           then:
             - logger.log:
-                format: "Doorbell chime: resuming music stream"
+                format: "Doorbell chime: unmuting music stream"
                 level: INFO
-            - media_player.play:
+            - media_player.unmute:
                 id: pcm5101_player
             - globals.set:
-                id: chime_music_was_playing
+                id: chime_music_was_muted
                 value: 'false'
 
   - id: select_radio_row
@@ -406,7 +406,8 @@ media_player:
         - component.update: s3_box_display
 
   # Local doorbell chime on the internal ES8311 speaker. Separate from the speaker_source
-  # player above, whose Sendspin/MA stream keeps going to the PCM5102 line-out untouched.
+  # player above: its Sendspin/MA stream stays connected to MA the whole time (only muted
+  # during the chime by doorbell_chime_script) and keeps playing to the PCM5102 line-out.
   - platform: speaker
     id: doorbell_chime_player
     name: "Doorbell chime"
