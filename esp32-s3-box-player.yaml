@@ -157,23 +157,27 @@ script:
       - delay: 200ms # let the pause settle so the stream is silent before the amp opens
       - switch.turn_on: speaker_enable
       - logger.log:
-          format: "Doorbell chime: amp on, playing embedded chime"
+          format: "Doorbell chime: amp on, playing embedded chime 3x"
           level: INFO
       - delay: 300ms # amp settle time, also masks the power-on click
-      - media_player.speaker.play_on_device_media_file:
-          id: doorbell_chime_player
-          media_file: doorbell_chime
-          announcement: true
-      - wait_until:
-          # play_file is async: first wait until the announcement actually started, otherwise
-          # the wait below can pass instantly and switch the amp off mid-playback (heard as a
-          # short beep, 2026-12-12).
-          media_player.is_announcing:
-            id: doorbell_chime_player
-      - wait_until:
-          not:
-            media_player.is_announcing:
-              id: doorbell_chime_player
+      - repeat:
+          count: 3 # three ding-dongs, matching the physical bell's triple strike
+          then:
+            - media_player.speaker.play_on_device_media_file:
+                id: doorbell_chime_player
+                media_file: doorbell_chime
+                announcement: true
+            - wait_until:
+                # play_file is async: first wait until the announcement actually started,
+                # otherwise the wait below can pass instantly and switch the amp off
+                # mid-playback (heard as a short beep, 2026-12-12).
+                media_player.is_announcing:
+                  id: doorbell_chime_player
+            - wait_until:
+                not:
+                  media_player.is_announcing:
+                    id: doorbell_chime_player
+            - delay: 400ms # gap between the repeats
       - logger.log:
           format: "Doorbell chime: playback finished"
           level: INFO
