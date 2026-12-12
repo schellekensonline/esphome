@@ -138,11 +138,17 @@ script:
   - id: doorbell_chime_script
     mode: restart
     then:
+      - logger.log:
+          format: "Doorbell chime: action received"
+          level: INFO
       - if:
           condition:
             media_player.is_playing:
               id: pcm5101_player
           then:
+            - logger.log:
+                format: "Doorbell chime: pausing music stream"
+                level: INFO
             - globals.set:
                 id: chime_music_was_playing
                 value: 'true'
@@ -150,6 +156,9 @@ script:
                 id: pcm5101_player
       - delay: 200ms # let the pause settle so the stream is silent before the amp opens
       - switch.turn_on: speaker_enable
+      - logger.log:
+          format: "Doorbell chime: amp on, playing embedded chime"
+          level: INFO
       - delay: 300ms # amp settle time, also masks the power-on click
       - media_player.speaker.play_on_device_media_file:
           id: doorbell_chime_player
@@ -159,12 +168,18 @@ script:
           not:
             media_player.is_announcing:
               id: doorbell_chime_player
+      - logger.log:
+          format: "Doorbell chime: playback finished"
+          level: INFO
       - delay: 500ms # let the amp wind down so the power-off click stays inaudible
       - switch.turn_off: speaker_enable
       - if:
           condition:
             lambda: 'return id(chime_music_was_playing);'
           then:
+            - logger.log:
+                format: "Doorbell chime: resuming music stream"
+                level: INFO
             - media_player.play:
                 id: pcm5101_player
             - globals.set:
