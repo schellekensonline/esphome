@@ -262,12 +262,12 @@ i2s_audio:
 #     bits_per_sample: 16bit
 #     sample_rate: 16000
 
-# audio_dac:
-#   - platform: es8311
-#     id: es8311_dac
-#     i2c_id: i2c_bus
-#     bits_per_sample: 16bit
-#     sample_rate: 48000
+audio_dac:
+  - platform: es8311
+    id: es8311_dac
+    i2c_id: i2c_bus
+    bits_per_sample: 16bit
+    sample_rate: 48000
 
 # microphone:
 #   - platform: i2s_audio
@@ -287,16 +287,16 @@ speaker:
     channel: stereo
     buffer_duration: ${speaker_buffer_duration}
     timeout: ${speaker_timeout}
-  # - id: i2s_audio_speaker
-  #   platform: i2s_audio
-  #   i2s_audio_id: i2s_audio_bus
-  #   i2s_dout_pin: GPIO15
-  #   dac_type: external
-  #   sample_rate: 48000
-  #   bits_per_sample: 16bit
-  #   channel: left
-  #   audio_dac: es8311_dac
-  #   buffer_duration: 100ms
+  - id: i2s_audio_speaker
+    platform: i2s_audio
+    i2s_audio_id: i2s_audio_bus
+    i2s_dout_pin: GPIO15
+    dac_type: external
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    channel: left
+    audio_dac: es8311_dac
+    buffer_duration: 100ms
 
 media_source:
   - platform: sendspin
