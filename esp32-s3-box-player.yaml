@@ -124,6 +124,25 @@ interval:
 
 # IMPROVED: shared selection logic instead of 6 nearly identical touch handlers per page
 script:
+  # Doorbell chime: powers the internal speaker amp for the duration of the chime only, so the
+  # idle amp cannot tick; restart mode lets a repeated press start a fresh chime. The chime is
+  # played from firmware flash over the announcement pipeline, independent of Sendspin/MA.
+  - id: doorbell_chime_script
+    mode: restart
+    then:
+      - switch.turn_on: speaker_enable
+      - delay: 300ms # amp settle time, also masks the power-on click
+      - media_player.speaker.play_on_device_media_file:
+          id: doorbell_chime_player
+          media_file: doorbell_chime
+          announcement: true
+      - wait_until:
+          not:
+            media_player.is_announcing:
+              id: doorbell_chime_player
+      - delay: 500ms # let the amp wind down so the power-off click stays inaudible
+      - switch.turn_off: speaker_enable
+
   - id: select_radio_row
     parameters:
       row: int
@@ -320,6 +339,21 @@ media_player:
       # Redraw on play/pause/mute/volume changes that come from MA or HA instead of a touch
       then:
         - component.update: s3_box_display
+
+  # Local doorbell chime on the internal ES8311 speaker. Separate from the speaker_source
+  # player above, whose Sendspin/MA stream keeps going to the PCM5102 line-out untouched.
+  - platform: speaker
+    id: doorbell_chime_player
+    name: "Doorbell chime"
+    disabled_by_default: true
+    announcement_pipeline:
+      speaker: i2s_audio_speaker
+      format: WAV
+      num_channels: 1
+    announcement_volume: 90%
+    files:
+      - id: doorbell_chime
+        file: sounds/doorbell-chime.wav
 
 # Album art is streamed by the Sendspin server over its own connection: the server scales the
 # artwork to the requested size, so no HTTP fetch of the HA media_player_proxy URL is needed
