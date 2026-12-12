@@ -169,7 +169,7 @@ script:
           level: INFO
       - delay: 300ms # amp settle time, also masks the power-on click
       - repeat:
-          count: 2 # three ding-dongs, matching the physical bell's triple strike
+          count: 2 # 2 ding-dongs, roughly matching the length of the physical bell's triple strike
           then:
             - media_player.speaker.play_on_device_media_file:
                 id: doorbell_chime_player
